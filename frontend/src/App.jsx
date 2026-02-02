@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 // --- COMPONENTS ---
+const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:7860' : '';
 
 const AuthPage = ({ onLogin }) => {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,7 +15,7 @@ const AuthPage = ({ onLogin }) => {
     setError('');
     setLoading(true);
 
-    const endpoint = isLogin ? '/login' : '/register';
+    const endpoint = isLogin ? `${API_BASE}/login` : `${API_BASE}/register`;
 
     try {
       const res = await fetch(endpoint, {
@@ -130,7 +131,7 @@ function App() {
 
   useEffect(() => {
     if (token) {
-      fetch('/health')
+      fetch(`${API_BASE}/health`)
         .then(res => res.json())
         .then(data => {
           setBackendStatus('Online 🟢');
@@ -247,7 +248,7 @@ function App() {
     setIsChatting(true);
 
     try {
-      const res = await fetch('/chat', {
+      const res = await fetch(`${API_BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
         body: JSON.stringify({ question: userMsg, context: analysisResult })
@@ -270,7 +271,7 @@ function App() {
     formData.append('video', selectedFile);
 
     try {
-      const uploadRes = await fetch('/upload', {
+      const uploadRes = await fetch(`${API_BASE}/upload`, {
         method: 'POST',
         body: formData,
       });
@@ -280,7 +281,7 @@ function App() {
       setIsUploading(false);
       setIsProcessing(true);
 
-      const processRes = await fetch('/process', {
+      const processRes = await fetch(`${API_BASE}/process`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
         body: JSON.stringify({ filename: uploadData.filename, path: uploadData.path }),
